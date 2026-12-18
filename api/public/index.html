@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AIキラキラシールメーカー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;900&display=swap');
+    body { font-family: 'M PLUS Rounded 1c', sans-serif; background: #0f172a; color: #f8fafc; }
+    .font-title { font-family: 'Dela Gothic One', sans-serif; }
+    .holo-bg {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.18) 0 12px, transparent 12px 24px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.14) 0 12px, transparent 12px 24px),
+        linear-gradient(135deg, #fde047, #f472b6, #38bdf8, #a78bfa, #fde047);
+      background-size: 200% 200%;
+      animation: holoShift 6s ease infinite;
+    }
+    @keyframes holoShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .sticker-48 { width: 48mm; height: 48mm; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: flex !important; }
+      .sticker-print { width: 48mm !important; height: 48mm !important; page-break-inside: avoid; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ========== スマホ側：QRアップロード画面 ========== -->
+  <div id="mobile-view" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-3xl p-6 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-4">
+        🔒 受信後にクラウドから即時完全削除
+      </div>
+      <h1 class="font-title text-2xl text-amber-300 mb-2">キラキラシール送信</h1>
+      <p class="text-sm text-slate-300 mb-6">お好きな写真を1枚選んで<br>iPadへ送信してください。</p>
+
+      <label class="block w-full py-4 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition font-bold cursor-pointer mb-4">
+        📷 写真を選ぶ / 撮る
+        <input id="mobile-file-input" type="file" accept="image/*" class="hidden" />
+      </label>
+
+      <div id="mobile-preview-wrap" class="hidden mb-4">
+        <img id="mobile-preview" class="w-48 h-48 object-cover rounded-2xl mx-auto border-2 border-amber-300" />
+      </div>
+
+      <button id="mobile-send-btn" class="hidden w-full py-4 rounded-2xl bg-amber-400 text-slate-900 font-black text-lg hover:bg-amber-300 active:scale-95 transition">
+        ✨ iPadへ送信する
+      </button>
+
+      <p id="mobile-status" class="mt-4 text-sm font-bold text-slate-300"></p>
+    </div>
+  </div>
+
+  <!-- ========== iPad側：メイン画面 ========== -->
+  <div id="ipad-view" class="no-print max-w-5xl mx-auto p-4 md:p-6">
+    <!-- ヘッダー -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="font-title text-2xl md:text-3xl text-amber-300">✨ AIキラキラシールメーカー</h1>
+        <p class="text-xs text-slate-400">iPad受信 → AI生成 → 48mmプリント → 自動完全消去</p>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+        🛡️ 自動消去モードON（データ保存なし）
+      </div>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- 左カラム：操作パネル -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-3xl p-5 space-y-5">
+        <div>
+          <h2 class="font-bold text-sm text-amber-300 mb-3">1. 写真を受け取る</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="open-qr-btn" class="py-3 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm transition">
+              📱 QRコードで<br>スマホから受け取る
+            </button>
+            <label class="py-3 px-3 rounded-2xl bg-slate-700 hover:bg-slate-600 font-bold text-sm text-center cursor-pointer transition
